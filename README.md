@@ -22,11 +22,28 @@ Every release also carries **`catalog-index.json`** (a few hundred bytes): each 
 
 ## Publishing a new catalog
 
-1. Export `catalog.v2.json` from the catalog manager (`generatedAt` must be newer).
-2. Put every app's current file in one folder (e.g. `dist/`) and build the index:
-   `node tools/make-catalog-index.mjs dist dist/*.catalog.v2.json`
-3. Create a new release and attach **every app's current file plus `catalog-index.json`** (the apps always read the *latest* release).
-   Users pick up the change within a day.
-4. To roll back, delete the bad release (the previous one becomes latest again) or publish a fixed one.
+> **Owner rule (2026-11-28):** catalog publishing is done only by Claude (the AI assistant) on the owner's request.
+> Don't create releases in this repo by hand.
+
+The apps read `releases/latest/download/<file>`, and *latest* is a single release, so **every release must carry every app's
+file plus `catalog-index.json`**. A release missing a file cuts that app off from updates (404, it keeps its old data), and
+without the index every app falls back to downloading its whole catalog daily. `tools/publish-catalog.mjs` takes care of this:
+
+```bash
+# 1. preview: downloads the current latest release, swaps in the new file(s), validates everything, builds the index
+node tools/publish-catalog.mjs --dry-run color=E:/VSProjects/flickrApiGetPhotosUrl/manager-build/exports/color/catalog.v2.json
+# 2. publish (new release catalogs-YYYY-MM-DD[-N], unchanged files copied from the current latest)
+node tools/publish-catalog.mjs --notes "Color: 30 new photos" color=E:/VSProjects/flickrApiGetPhotosUrl/manager-build/exports/color/catalog.v2.json
+```
+
+- `<app>` is the asset prefix: `wallpaper`, `color`, `fourseason`. A new prefix adds a new app's file (e.g. `puppy=`).
+- The script refuses a file that is invalid, unchanged (same `dataVersion`) or not newer (`generatedAt`), because the apps would ignore it.
+- It uploads a **draft** first, checks that every file is attached, then publishes it as latest. Finally it downloads every
+  `latest/download/...` URL and compares it byte for byte.
+- `--draft-only` stops after the draft (for testing; delete the draft afterwards). It needs the GitHub CLI logged in as `broccolisoftdev`.
+- Check new photos' URLs and licenses before publishing: changes reach users within a day, with no app review.
+- **Rollback:** deleting the bad release makes the previous one latest again, but devices that already took the bad file keep it
+  (its `generatedAt` is newer). To really roll back, re-export the good catalog so it gets a newer `generatedAt`, and publish that.
+- `tools/make-catalog-index.mjs` builds `catalog-index.json` alone, for manual checks.
 
 All photos are from Flickr under licenses that allow commercial use (CC BY, BY-SA, BY-ND, CC0, Public Domain Mark); each entry carries its author, license and source page.
