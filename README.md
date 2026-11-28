@@ -5,6 +5,8 @@ Photo catalogs (`catalog.v2.json`) for the BroccoliSoft wallpaper apps. The apps
 | App | Package | Release asset | URL used by the app |
 |---|---|---|---|
 | Wallpaper HD/FHD/2K/4K | com.broccolisoft.broccoliwallpaper | `wallpaper.catalog.v2.json` | https://github.com/broccolisoftdev/wallpaper-data/releases/latest/download/wallpaper.catalog.v2.json |
+| Color Wallpaper | com.broccolisoft.broccoliwallpapercolor | `color.catalog.v2.json` | https://github.com/broccolisoftdev/wallpaper-data/releases/latest/download/color.catalog.v2.json |
+| Four Seasons Wallpaper | com.broccolisoft.wallpaperfourseason | `fourseason.catalog.v2.json` | https://github.com/broccolisoftdev/wallpaper-data/releases/latest/download/fourseason.catalog.v2.json |
 
 Every release also carries **`catalog-index.json`** (a few hundred bytes): each catalog's `dataVersion`, `generatedAt`, `bytes` and `sha256`.
 
